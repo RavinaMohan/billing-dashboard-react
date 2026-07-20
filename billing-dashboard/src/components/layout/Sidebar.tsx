@@ -10,21 +10,27 @@ function Sidebar() {
   ];
 
   return (
-    <div className="w-64 min-h-screen bg-slate-800 text-white p-5">
+    <div className="w-64 min-h-screen bg-white p-5 text-black dark:bg-slate-800 dark:text-white">
       <h2 className="text-2xl font-bold mb-8">
         Billing Dashboard
       </h2>
 
     <ul className="space-y-3">
   {menuItems.map((item) => (
-    <li key={item.path}>
-      <NavLink
-        to={item.path}
-        className="block rounded-lg p-3 hover:bg-slate-700"
-      >
-        {item.name}
-      </NavLink>
-    </li>
+   <li key={item.path}>
+  <NavLink
+    to={item.path}
+    className={({ isActive }) =>
+      `block rounded-lg p-3 ${
+        isActive
+          ? "bg-blue-600"
+          : "hover:bg-gray-100 dark:hover:bg-slate-700"
+      }`
+    }
+  >
+    {item.name}
+  </NavLink>
+</li>
   ))}
 </ul>
     </div>

@@ -1,13 +1,30 @@
+
+import RevenueChart from "./RevenueChart";
+import StatisticsCards from "./StatisticsCards";
+import RecentCustomers from "./RecentCustomers";
+import RecentInvoices from "./RecentInvoices";
+
+
+
 function Dashboard() {
   return (
     <div className="p-6">
-      <h1 className="text-4xl font-bold text-blue-600">
+
+      <h1 className="mb-6 text-3xl font-bold">
         Dashboard
       </h1>
 
-      <p className="mt-3 text-gray-600">
-        Welcome to Billing Dashboard
-      </p>
+      <StatisticsCards />
+
+      <RevenueChart />
+      {/* <RecentCustomers /> */}
+
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <RecentCustomers />
+        <RecentInvoices />
+      </div>
+
+
     </div>
   );
 }
