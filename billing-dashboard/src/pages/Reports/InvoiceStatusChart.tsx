@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   ResponsiveContainer,
   PieChart,
@@ -7,25 +8,62 @@ import {
   Legend,
 } from "recharts";
 
-const statusData = [
-  {
-    name: "Paid",
-    value: 75,
-  },
-  {
-    name: "Pending",
-    value: 25,
-  },
-];
-
-const COLORS = [
-  "#22c55e",
-  "#f59e0b",
-];
+interface DashboardData {
+  totalCustomers: number;
+  activeCustomers: number;
+  inactiveCustomers: number;
+  totalInvoices: number;
+  paidInvoices: number;
+  pendingInvoices: number;
+  totalRevenue: number;
+}
 
 function InvoiceStatusChart() {
+  const [dashboardData, setDashboardData] =
+    useState<DashboardData | null>(null);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/dashboard")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch dashboard data");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setDashboardData(data);
+      })
+      .catch((error) => {
+        console.error(
+          "Error fetching invoice status:",
+          error
+        );
+      });
+  }, []);
+
+  if (!dashboardData) {
+    return <p>Loading invoice status...</p>;
+  }
+
+  const statusData = [
+    {
+      name: "Paid",
+      value: dashboardData.paidInvoices,
+    },
+    {
+      name: "Pending",
+      value: dashboardData.pendingInvoices,
+    },
+  ];
+
+  const COLORS = [
+    "#22c55e",
+    "#f59e0b",
+  ];
+
   return (
-    <div className="mt-8 rounded-lg bg-white p-6 shadow dark:bg-gray-800">
+    <div>
       <h2 className="mb-4 text-xl font-semibold">
         Invoice Status
       </h2>
@@ -35,6 +73,7 @@ function InvoiceStatusChart() {
         height={350}
       >
         <PieChart>
+
           <Pie
             data={statusData}
             dataKey="value"
@@ -55,6 +94,7 @@ function InvoiceStatusChart() {
           <Tooltip />
 
           <Legend />
+
         </PieChart>
       </ResponsiveContainer>
     </div>

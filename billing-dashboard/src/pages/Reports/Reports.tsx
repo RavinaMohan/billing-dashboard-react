@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import DashboardCard from "../Dashboard/DashboardCard";
 import MonthlyRevenueChart from "./MonthlyRevenueChart";
@@ -10,55 +11,107 @@ import {
 import InvoiceStatusChart from "./InvoiceStatusChart";
 import TopCustomers from "./TopCustomers";
 
+interface DashboardData {
+  totalCustomers: number;
+  activeCustomers: number;
+  inactiveCustomers: number;
+  totalInvoices: number;
+  paidInvoices: number;
+  pendingInvoices: number;
+  totalRevenue: number;
+}
+
 function Reports() {
+  const [dashboardData, setDashboardData] =
+    useState<DashboardData | null>(null);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/dashboard")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch report data");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setDashboardData(data);
+      })
+      .catch((error) => {
+        console.error(
+          "Error fetching report data:",
+          error
+        );
+      });
+  }, []);
+
+  if (!dashboardData) {
+    return <p>Loading reports...</p>;
+  }
+
   return (
-    <div className="p-6">
+    <div>
+
       {/* Header */}
+
       <div className="mb-6 flex items-center justify-between">
+
         <h1 className="text-3xl font-bold text-black dark:text-white">
           Reports
         </h1>
 
         <Button title="Export Report" />
+
       </div>
 
+
       {/* Summary Cards */}
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+
         <DashboardCard
           title="Total Revenue"
-          value="₹8.5L"
+          value={`₹${dashboardData.totalRevenue.toLocaleString("en-IN")}`}
           icon={<IndianRupee size={28} />}
           growth="+18%"
-          subtitle="Compared to last month"
+          subtitle="Total paid revenue"
         />
 
         <DashboardCard
           title="Invoices"
-          value="320"
+          value={dashboardData.totalInvoices}
           icon={<FileText size={28} />}
           growth="+12%"
-          subtitle="Generated this month"
+          subtitle="Total invoices"
         />
 
         <DashboardCard
           title="Customers"
-          value="95"
+          value={dashboardData.activeCustomers}
           icon={<Users size={28} />}
           growth="+8%"
           subtitle="Active customers"
         />
 
         <DashboardCard
-          title="Pending Amount"
-          value="₹1.2L"
+          title="Pending Invoices"
+          value={dashboardData.pendingInvoices}
           icon={<Clock3 size={28} />}
           growth="-5%"
-          subtitle="Outstanding payments"
+          subtitle="Outstanding invoices"
         />
+
       </div>
+
+
+      {/* Charts */}
+
       <MonthlyRevenueChart />
+
       <InvoiceStatusChart />
+
       <TopCustomers />
+
     </div>
   );
 }

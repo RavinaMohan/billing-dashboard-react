@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import type { Invoice } from "../../types/invoice";
 import InvoiceTable from "../../components/tables/InvoiceTable";
@@ -7,157 +7,297 @@ function Invoices() {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [statusFilter, setStatusFilter] = useState("All");
+
   const [isEditing, setIsEditing] = useState(false);
-  const [editingInvoiceId, setEditingInvoiceId] = useState("");
-  const [deleteId, setDeleteId] = useState("");
+  const [editingInvoiceId, setEditingInvoiceId] = useState<number | null>(null);
+
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-
-  const [customer, setCustomer] = useState("");
+  const [invoiceNumber, setInvoiceNumber] = useState("");
   const [amount, setAmount] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
-  const [invoices, setInvoices] = useState<Invoice[]>([
-    {
-      id: "INV001",
-      customer: "Ravina",
-      amount: 12000,
-      dueDate: "20-Jul-2026",
-      status: "Paid",
-    },
-    {
-      id: "INV002",
-      customer: "Priya",
-      amount: 8500,
-      dueDate: "25-Jul-2026",
-      status: "Pending",
-    },
-    {
-      id: "INV003",
-      customer: "Karthik",
-      amount: 15000,
-      dueDate: "28-Jul-2026",
-      status: "Paid",
-    },
-  ]);
+  const [status, setStatus] = useState<"PAID" | "PENDING">("PENDING");
+
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+
+  // ==========================================
+  // GET INVOICES
+  // ==========================================
+
+  useEffect(() => {
+    fetch("http://localhost:8080/invoices")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch invoices");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setInvoices(data);
+      })
+      .catch((error) => {
+        console.error("Error fetching invoices:", error);
+      });
+  }, []);
+
+  // ==========================================
+  // SEARCH + STATUS FILTER
+  // ==========================================
+
   const filteredInvoices = invoices.filter((invoice) => {
-    const matchesSearch = invoice.customer
+    const matchesSearch = invoice.invoiceNumber
       .toLowerCase()
       .includes(search.toLowerCase());
 
     const matchesStatus =
-      statusFilter === "All" || invoice.status === statusFilter;
+      statusFilter === "All" ||
+      invoice.status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
 
-  const handleSave = () => {
-    const invoiceData: Invoice = {
-      id: isEditing
-        ? editingInvoiceId
-        : `INV00${invoices.length + 1}`,
-      customer,
-      amount: Number(amount),
-      dueDate,
-      status,
-    };
+  // ==========================================
+  // ADD / UPDATE - POST / PUT
+  // ==========================================
 
-    if (isEditing) {
-      const updatedInvoices = invoices.map((invoice) =>
-        invoice.id === editingInvoiceId
-          ? invoiceData
-          : invoice
-      );
+  const handleSave = async () => {
+    try {
+      const invoiceData = {
+        invoiceNumber,
+        amount: Number(amount),
+        status,
+      };
 
-      setInvoices(updatedInvoices);
-    } else {
-      setInvoices([...invoices, invoiceData]);
+      // ======================================
+      // UPDATE
+      // ======================================
+
+      if (isEditing && editingInvoiceId !== null) {
+        const response = await fetch(
+          `http://localhost:8080/invoices/${editingInvoiceId}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(invoiceData),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to update invoice");
+        }
+
+        const updatedInvoice = await response.json();
+
+        setInvoices((previousInvoices) =>
+          previousInvoices.map((invoice) =>
+            invoice.id === updatedInvoice.id
+              ? updatedInvoice
+              : invoice
+          )
+        );
+      }
+
+      // ======================================
+      // CREATE
+      // ======================================
+
+      else {
+        const response = await fetch(
+          "http://localhost:8080/invoices",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(invoiceData),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to create invoice");
+        }
+
+        const newInvoice = await response.json();
+
+        setInvoices((previousInvoices) => [
+          ...previousInvoices,
+          newInvoice,
+        ]);
+      }
+
+      // ======================================
+      // RESET FORM
+      // ======================================
+
+      setInvoiceNumber("");
+      setAmount("");
+      setStatus("PENDING");
+
+      setShowForm(false);
+      setIsEditing(false);
+      setEditingInvoiceId(null);
+
+    } catch (error) {
+      console.error("Error saving invoice:", error);
     }
-
-    setCustomer("");
-    setAmount("");
-    setDueDate("");
-    setStatus("Pending");
-
-    setShowForm(false);
-    setIsEditing(false);
-    setEditingInvoiceId("");
   };
 
-  const handleDeleteClick = (id: string) => {
-  setDeleteId(id);
-  setShowDeleteDialog(true);
-};
+  // ==========================================
+  // DELETE - DELETE
+  // ==========================================
 
-const confirmDelete = () => {
-  setInvoices(
-    invoices.filter((invoice) => invoice.id !== deleteId)
-  );
+  const handleDeleteClick = (id: number) => {
+    setDeleteId(id);
+    setShowDeleteDialog(true);
+  };
 
-  setShowDeleteDialog(false);
-  setDeleteId("");
-};
+  const confirmDelete = async () => {
+    if (deleteId === null) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:8080/invoices/${deleteId}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete invoice");
+      }
+
+      setInvoices((previousInvoices) =>
+        previousInvoices.filter(
+          (invoice) => invoice.id !== deleteId
+        )
+      );
+
+      setShowDeleteDialog(false);
+      setDeleteId(null);
+
+    } catch (error) {
+      console.error("Error deleting invoice:", error);
+    }
+  };
+
+  // ==========================================
+  // EDIT
+  // ==========================================
+
   const handleEdit = (invoice: Invoice) => {
-    setCustomer(invoice.customer);
+    setInvoiceNumber(invoice.invoiceNumber);
     setAmount(invoice.amount.toString());
-    setDueDate(invoice.dueDate);
-    setStatus(invoice.status);
+
+    setStatus(
+      invoice.status === "PAID"
+        ? "PAID"
+        : "PENDING"
+    );
 
     setEditingInvoiceId(invoice.id);
     setIsEditing(true);
     setShowForm(true);
   };
 
+  // ==========================================
+  // CANCEL FORM
+  // ==========================================
+
+  const cancelForm = () => {
+    setShowForm(false);
+    setIsEditing(false);
+    setEditingInvoiceId(null);
+
+    setInvoiceNumber("");
+    setAmount("");
+    setStatus("PENDING");
+  };
 
   return (
-    <div className="p-6">
+    <div>
 
+      {/* ================= HEADER ================= */}
 
       <div className="mb-6 flex items-center justify-between">
+
         <h1 className="text-3xl font-bold text-black dark:text-white">
           Invoices
         </h1>
 
         <Button
           title="Add Invoice"
-          onClick={() => setShowForm(true)}
+          onClick={() => {
+            setIsEditing(false);
+            setEditingInvoiceId(null);
+
+            setInvoiceNumber("");
+            setAmount("");
+            setStatus("PENDING");
+
+            setShowForm(true);
+          }}
         />
+
       </div>
 
-      {/* Search & Status */}
+
+      {/* ================= SEARCH & FILTER ================= */}
+
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
         <input
           type="text"
-          placeholder="Search Customer..."
+          placeholder="Search Invoice Number..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) =>
+            setSearch(e.target.value)
+          }
           className="w-full rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white md:w-80"
         />
 
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) =>
+            setStatusFilter(e.target.value)
+          }
           className="rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white"
         >
           <option value="All">All</option>
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
+          <option value="PAID">Paid</option>
+          <option value="PENDING">Pending</option>
         </select>
+
       </div>
 
-      {/* Form */}
+
+      {/* ================= FORM ================= */}
+
       {showForm && (
+
         <div className="mb-6 rounded-lg border border-gray-300 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
+
           <h2 className="mb-4 text-xl font-semibold text-black dark:text-white">
-            Add Invoice
+
+            {isEditing
+              ? "Edit Invoice"
+              : "Add Invoice"}
+
           </h2>
 
           <div className="grid gap-4 md:grid-cols-2">
+
             <input
               type="text"
-              placeholder="Customer Name"
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
+              placeholder="Invoice Number"
+              value={invoiceNumber}
+              onChange={(e) =>
+                setInvoiceNumber(e.target.value)
+              }
               className="rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             />
 
@@ -165,80 +305,106 @@ const confirmDelete = () => {
               type="number"
               placeholder="Amount"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
-
-            <input
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={(e) =>
+                setAmount(e.target.value)
+              }
               className="rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             />
 
             <select
               value={status}
               onChange={(e) =>
-                setStatus(e.target.value as "Paid" | "Pending")
+                setStatus(
+                  e.target.value as
+                    | "PAID"
+                    | "PENDING"
+                )
               }
               className="rounded-lg border border-gray-300 bg-white p-2 text-black dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
-              <option value="Paid">Paid</option>
-              <option value="Pending">Pending</option>
+              <option value="PAID">
+                Paid
+              </option>
+
+              <option value="PENDING">
+                Pending
+              </option>
+
             </select>
+
           </div>
 
+
           <div className="mt-6 flex gap-3">
+
             <Button
-              title={isEditing ? "Update" : "Save"}
+              title={
+                isEditing
+                  ? "Update"
+                  : "Save"
+              }
               onClick={handleSave}
             />
+
             <button
-              onClick={() => setShowForm(false)}
+              onClick={cancelForm}
               className="rounded-lg bg-red-500 px-4 py-2 text-white"
             >
               Cancel
             </button>
+
           </div>
+
         </div>
       )}
 
+
+      {/* ================= DELETE DIALOG ================= */}
+
       {showDeleteDialog && (
-  <div className="mb-6 rounded-lg border border-gray-300 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-    <h2 className="text-xl font-semibold">
-      Delete Invoice
-    </h2>
 
-    <p className="mt-3">
-      Are you sure you want to delete this invoice?
-    </p>
+        <div className="mb-6 rounded-lg border border-red-300 bg-white p-6 shadow dark:bg-gray-800">
 
-    <div className="mt-5 flex gap-3">
-      <button
-        onClick={() => {
-          setShowDeleteDialog(false);
-          setDeleteId("");
-        }}
-        className="rounded bg-gray-500 px-4 py-2 text-white"
-      >
-        Cancel
-      </button>
+          <h2 className="text-xl font-semibold text-red-600">
+            Delete Invoice
+          </h2>
 
-      <button
-        onClick={confirmDelete}
-        className="rounded bg-red-600 px-4 py-2 text-white"
-      >
-        Delete
-      </button>
-    </div>
-  </div>
-)}
+          <p className="mt-3">
+            Are you sure you want to delete this invoice?
+          </p>
 
-<InvoiceTable
-  invoices={filteredInvoices}
-  onEdit={handleEdit}
-  onDelete={handleDeleteClick}
-/>
+          <div className="mt-5 flex gap-3">
+
+            <button
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setDeleteId(null);
+              }}
+              className="rounded bg-gray-500 px-4 py-2 text-white"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={confirmDelete}
+              className="rounded bg-red-600 px-4 py-2 text-white"
+            >
+              Delete
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
+
+      {/* ================= TABLE ================= */}
+
+      <InvoiceTable
+        invoices={filteredInvoices}
+        onDelete={handleDeleteClick}
+        onEdit={handleEdit}
+      />
 
     </div>
   );

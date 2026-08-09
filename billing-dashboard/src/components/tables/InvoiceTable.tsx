@@ -1,84 +1,119 @@
 import type { Invoice } from "../../types/invoice";
+
 interface InvoiceTableProps {
   invoices: Invoice[];
+  onDelete: (id: number) => void;
   onEdit: (invoice: Invoice) => void;
-  onDelete: (id: string) => void;
 }
-
 
 function InvoiceTable({
   invoices,
-  onEdit,
   onDelete,
-}: InvoiceTableProps)
-{
+  onEdit,
+}: InvoiceTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg bg-white dark:bg-gray-800 shadow">
-      <table className="min-w-full border-collapse">
+    <div className="overflow-x-auto rounded-lg border border-gray-300 dark:border-gray-700">
+
+      <table className="w-full text-left">
+
         <thead className="bg-gray-100 dark:bg-gray-700">
           <tr>
-            <th className="px-4 py-3 text-left text-black dark:text-white">Invoice ID</th>
-            <th className="px-4 py-3 text-left text-black dark:text-white">Customer</th>
-            <th className="px-4 py-3 text-left text-black dark:text-white">Amount</th>
-            <th className="px-4 py-3 text-left text-black dark:text-white">Due Date</th>
-            <th className="px-4 py-3 text-left text-black dark:text-white">Status</th>
-            <th className="px-4 py-3 text-left text-black dark:text-white"> Actions</th>
+
+            <th className="px-6 py-4 font-semibold text-black dark:text-white">
+              Invoice Number
+            </th>
+
+            <th className="px-6 py-4 font-semibold text-black dark:text-white">
+              Amount
+            </th>
+
+            <th className="px-6 py-4 font-semibold text-black dark:text-white">
+              Status
+            </th>
+
+            <th className="px-6 py-4 text-center font-semibold text-black dark:text-white">
+              Actions
+            </th>
+
           </tr>
         </thead>
 
         <tbody>
-          {invoices.map((invoice) => (
-            <tr
-              key={invoice.id}
-               className="border-b border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
-            >
-              <td className="px-4 py-3 text-black dark:text-white">{invoice.id}</td>
 
-              <td className="px-4 py-3 text-black dark:text-white">
-                {invoice.customer}
+          {invoices.length === 0 ? (
+
+            <tr>
+              <td
+                colSpan={4}
+                className="px-6 py-8 text-center text-gray-500"
+              >
+                No invoices found
               </td>
-
-              <td className="px-4 py-3 text-black dark:text-white">
-                ₹{invoice.amount}
-              </td>
-
-              <td className="px-4 py-3 text-black dark:text-white">
-                {invoice.dueDate}
-              </td>
-
-              <td className="px-4 py-3 text-black dark:text-white">
-                <span
-                  className={`rounded-full px-3 py-1 text-sm font-medium ${
-                    invoice.status === "Paid"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}
-                >
-                  {invoice.status}
-                </span>
-              </td>
-
-            <td className="px-4 py-3 text-black dark:text-white">
-  <div className="flex gap-2">
-    <button
-      onClick={() => onEdit(invoice)}
-      className="rounded bg-blue-500 px-3 py-1 text-white hover:bg-blue-600"
-    >
-      Edit
-    </button>
-
-    <button
-      onClick={() => onDelete(invoice.id)}
-      className="rounded bg-red-500 px-3 py-1 text-white hover:bg-red-600"
-    >
-      Delete
-    </button>
-  </div>
-</td>
             </tr>
-          ))}
+
+          ) : (
+
+            invoices.map((invoice) => (
+
+              <tr
+                key={invoice.id}
+                className="border-t border-gray-200 dark:border-gray-700"
+              >
+
+                <td className="px-6 py-4 text-black dark:text-white">
+                  {invoice.invoiceNumber}
+                </td>
+
+                <td className="px-6 py-4 text-black dark:text-white">
+                  ₹{invoice.amount.toLocaleString("en-IN")}
+                </td>
+
+                <td className="px-6 py-4">
+
+                  <span
+                    className={`rounded-full px-3 py-1 text-sm font-medium ${
+                      invoice.status === "PAID"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-yellow-100 text-yellow-700"
+                    }`}
+                  >
+                    {invoice.status}
+                  </span>
+
+                </td>
+
+                <td className="px-6 py-4">
+
+                  <div className="flex justify-center gap-3">
+
+                    <button
+                      onClick={() => onEdit(invoice)}
+                      className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => onDelete(invoice.id)}
+                      className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            ))
+
+          )}
+
         </tbody>
+
       </table>
+
     </div>
   );
 }

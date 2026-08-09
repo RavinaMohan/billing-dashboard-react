@@ -1,28 +1,30 @@
+import { useEffect, useState } from "react";
+
+interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  amount: number;
+  status: string;
+}
+
 function RecentInvoices() {
-  const invoices = [
-    {
-      id: "INV001",
-      customer: "Ravina",
-      amount: "₹12,000",
-      status: "Paid",
-    },
-    {
-      id: "INV002",
-      customer: "Priya",
-      amount: "₹8,500",
-      status: "Pending",
-    },
-    {
-      id: "INV003",
-      customer: "Karthik",
-      amount: "₹15,000",
-      status: "Paid",
-    },
-  ];
+
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/dashboard/recent-invoices")
+      .then((response) => response.json())
+      .then((data) => {
+        setInvoices(data);
+      })
+      .catch((error) => {
+        console.error("Error fetching recent invoices:", error);
+      });
+  }, []);
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow">
-      <h2 className="mb-5 text-xl font-bold">
+    <div>
+      <h2 className="mb-4 text-xl font-semibold">
         Recent Invoices
       </h2>
 
@@ -32,26 +34,31 @@ function RecentInvoices() {
           className="mb-4 flex items-center justify-between border-b pb-3"
         >
           <div>
-            <p className="font-medium">{invoice.id}</p>
+            <p className="font-medium">
+              {invoice.invoiceNumber}
+            </p>
+
             <p className="text-sm text-gray-500">
-              {invoice.customer}
+              Invoice
             </p>
           </div>
 
           <div className="text-right">
+
             <p className="font-medium">
-              {invoice.amount}
+              ₹{invoice.amount.toLocaleString("en-IN")}
             </p>
 
             <span
               className={`rounded-full px-3 py-1 text-sm font-medium ${
-                invoice.status === "Paid"
+                invoice.status === "PAID"
                   ? "bg-green-100 text-green-700"
                   : "bg-yellow-100 text-yellow-700"
               }`}
             >
               {invoice.status}
             </span>
+
           </div>
         </div>
       ))}

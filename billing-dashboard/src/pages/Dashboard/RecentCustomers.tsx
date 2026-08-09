@@ -1,25 +1,39 @@
+import { useEffect, useState } from "react";
+
+interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  status: string;
+}
+
 function RecentCustomers() {
-  const customers = [
-    {
-      id: 1,
-      name: "Ravina",
-      status: "Active",
-    },
-    {
-      id: 2,
-      name: "Priya",
-      status: "Active",
-    },
-    {
-      id: 3,
-      name: "Karthik",
-      status: "Inactive",
-    },
-  ];
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/customers?page=0&size=5")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch customers");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setCustomers(data.content);
+      })
+      .catch((error) => {
+        console.error(
+          "Error fetching customers:",
+          error
+        );
+      });
+  }, []);
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow">
-      <h2 className="mb-5 text-xl font-bold">
+    <div>
+      <h2 className="mb-4 text-xl font-semibold">
         Recent Customers
       </h2>
 
@@ -34,7 +48,7 @@ function RecentCustomers() {
 
           <span
             className={`rounded-full px-3 py-1 text-sm font-medium ${
-              customer.status === "Active"
+              customer.status === "ACTIVE"
                 ? "bg-green-100 text-green-700"
                 : "bg-red-100 text-red-700"
             }`}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import CustomerTable from "../../components/tables/CustomerTable";
@@ -10,133 +10,150 @@ import autoTable from "jspdf-autotable";
 function Customers() {
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 5;
+
   const [editingCustomer, setEditingCustomer] =
     useState<Customer | null>(null);
 
-  const [customers, setCustomers] = useState<Customer[]>([
-    {
-      id: 1,
-      name: "Ravina",
-      email: "ravina@gmail.com",
-      phone: "9876543210",
-      status: "Active",
-    },
-    {
-      id: 2,
-      name: "Arun",
-      email: "arun@gmail.com",
-      phone: "9876543211",
-      status: "Inactive",
-    },
-    {
-      id: 3,
-      name: "Prakash",
-      email: "prakash@gmail.com",
-      phone: "9876543212",
-      status: "Active",
-    },
-    {
-      id: 4,
-      name: "Sindhu",
-      email: "sindhu@gmail.com",
-      phone: "9876543213",
-      status: "Active",
-    },
-    {
-      id: 5,
-      name: "Sarvesh",
-      email: "divya@gmail.com",
-      phone: "9876543214",
-      status: "Inactive",
-    },
-    {
-      id: 6,
-      name: "Pavitha",
-      email: "pavitha@gmail.com",
-      phone: "9876543215",
-      status: "Active",
-    },
-    {
-      id: 7,
-      name: "Raj",
-      email: "raj@gmail.com",
-      phone: "9876543216",
-      status: "Active",
-    },
-    {
-      id: 8,
-      name: "Vijay",
-      email: "vijay@gmail.com",
-      phone: "9876543217",
-      status: "Inactive",
-    },
-    {
-      id: 9,
-      name: "Keerthi",
-      email: "keerthi@gmail.com",
-      phone: "9876543218",
-      status: "Active",
-    },
-    {
-      id: 10,
-      name: "Ajith",
-      email: "ajith@gmail.com",
-      phone: "9876543219",
-      status: "Active",
-    },
-  ])
+  const [customers, setCustomers] = useState<Customer[]>([]);
 
-  const filteredCustomers = customers
-    .filter((customer) =>
-      customer.name.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) => {
-      if (sortOrder === "asc") {
-        return a.name.localeCompare(b.name);
-      }
+  // =========================
+  // GET CUSTOMERS
+  // =========================
 
-      return b.name.localeCompare(a.name);
-    });
+  useEffect(() => {
+    fetch("http://localhost:8080/customers?page=0&size=100")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch customers");
+        }
 
-  const indexOfLastCustomer = currentPage * rowsPerPage;
-  const indexOfFirstCustomer = indexOfLastCustomer - rowsPerPage;
+        return response.json();
+      })
+      .then((data) => {
+        setCustomers(data.content);
+      })
+      .catch((error) => {
+        console.error("Error fetching customers:", error);
+      });
+  }, []);
+
+  // =========================
+  // SEARCH
+  // =========================
+
+  const filteredCustomers = customers.filter((customer) =>
+    customer.name
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  // =========================
+  // FRONTEND PAGINATION
+  // =========================
+
+  const indexOfLastCustomer =
+    currentPage * rowsPerPage;
+
+  const indexOfFirstCustomer =
+    indexOfLastCustomer - rowsPerPage;
 
   const currentCustomers = filteredCustomers.slice(
     indexOfFirstCustomer,
     indexOfLastCustomer
   );
-  const totalPages = Math.ceil(filteredCustomers.length / rowsPerPage);
-  const saveCustomer = () => {
-    const newCustomer: Customer = {
-      id: customers.length + 1,
-      name,
-      email,
-      phone,
-      status: "Active",
-    };
 
-    setCustomers([...customers, newCustomer]);
+  const totalPages = Math.ceil(
+    filteredCustomers.length / rowsPerPage
+  );
 
-    setName("");
-    setEmail("");
-    setPhone("");
+  // =========================
+  // ADD CUSTOMER - POST
+  // =========================
 
-    setShowModal(false);
+  const saveCustomer = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:8080/customers",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            status: "ACTIVE",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to create customer");
+      }
+
+      const newCustomer = await response.json();
+
+      setCustomers((previousCustomers) => [
+        ...previousCustomers,
+        newCustomer,
+      ]);
+
+      setName("");
+      setEmail("");
+      setPhone("");
+
+      setShowModal(false);
+
+    } catch (error) {
+      console.error(
+        "Error creating customer:",
+        error
+      );
+    }
   };
-  const deleteCustomer = (id: number) => {
-    const updatedCustomers = customers.filter(
-      (customer) => customer.id !== id
-    );
 
-    setCustomers(updatedCustomers);
+  // =========================
+  // DELETE CUSTOMER - DELETE
+  // =========================
+
+  const deleteCustomer = async (id: number) => {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/customers/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete customer");
+      }
+
+      setCustomers((previousCustomers) =>
+        previousCustomers.filter(
+          (customer) => customer.id !== id
+        )
+      );
+
+    } catch (error) {
+      console.error(
+        "Error deleting customer:",
+        error
+      );
+    }
   };
 
+  // =========================
+  // START EDIT
+  // =========================
 
   const editCustomer = (customer: Customer) => {
     setEditingCustomer(customer);
@@ -148,31 +165,69 @@ function Customers() {
     setShowModal(true);
   };
 
+  // =========================
+  // UPDATE CUSTOMER - PUT
+  // =========================
 
-  const updateCustomer = () => {
-    if (!editingCustomer) return;
+  const updateCustomer = async () => {
+    if (!editingCustomer) {
+      return;
+    }
 
-    const updatedCustomers = customers.map((customer) =>
-      customer.id === editingCustomer.id
-        ? {
-          ...customer,
-          name,
-          email,
-          phone,
+    try {
+      const response = await fetch(
+        `http://localhost:8080/customers/${editingCustomer.id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            status: editingCustomer.status.toUpperCase(),
+          }),
         }
-        : customer
-    );
+      );
 
-    setCustomers(updatedCustomers);
+      if (!response.ok) {
+        throw new Error("Failed to update customer");
+      }
 
-    setEditingCustomer(null);
-    setName("");
-    setEmail("");
-    setPhone("");
-    setShowModal(false);
+      const updatedCustomer = await response.json();
+
+      setCustomers((previousCustomers) =>
+        previousCustomers.map((customer) =>
+          customer.id === updatedCustomer.id
+            ? updatedCustomer
+            : customer
+        )
+      );
+
+      setEditingCustomer(null);
+
+      setName("");
+      setEmail("");
+      setPhone("");
+
+      setShowModal(false);
+
+    } catch (error) {
+      console.error(
+        "Error updating customer:",
+        error
+      );
+    }
   };
+
+  // =========================
+  // EXPORT EXCEL
+  // =========================
+
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(customers);
+    const worksheet =
+      XLSX.utils.json_to_sheet(customers);
 
     const workbook = XLSX.utils.book_new();
 
@@ -182,47 +237,74 @@ function Customers() {
       "Customers"
     );
 
-    XLSX.writeFile(workbook, "Customers.xlsx");
+    XLSX.writeFile(
+      workbook,
+      "Customers.xlsx"
+    );
   };
+
+  // =========================
+  // EXPORT PDF
+  // =========================
 
   const exportToPDF = () => {
     const doc = new jsPDF();
 
     doc.setFontSize(18);
-    doc.text("Billing Dashboard", 14, 15);
+    doc.text(
+      "Billing Dashboard",
+      14,
+      15
+    );
 
     doc.setFontSize(14);
-    doc.text("Customer Report", 14, 25);
+    doc.text(
+      "Customer Report",
+      14,
+      25
+    );
 
     autoTable(doc, {
       startY: 35,
-      head: [["ID", "Name", "Email", "Phone"]],
-      body: filteredCustomers.map((customer) => [
-        customer.id,
-        customer.name,
-        customer.email,
-        customer.phone,
-      ]),
+      head: [
+        ["ID", "Name", "Email", "Phone"],
+      ],
+      body: filteredCustomers.map(
+        (customer) => [
+          customer.id,
+          customer.name,
+          customer.email,
+          customer.phone,
+        ]
+      ),
     });
 
     doc.save("Customers.pdf");
   };
+
+  // =========================
+  // RENDER
+  // =========================
+
   return (
-    <div className="p-6">
+    <div>
+
+      {/* HEADER */}
 
       <div className="mb-6 flex items-center justify-between">
+
         <h1 className="text-3xl font-bold text-black dark:text-white">
           Customers
         </h1>
 
-
-
         <div className="flex gap-3">
+
           <Button
             title="Export Excel"
             onClick={exportToExcel}
             className="bg-green-600 hover:bg-green-700"
           />
+
           <Button
             title="Export PDF"
             onClick={exportToPDF}
@@ -231,13 +313,26 @@ function Customers() {
 
           <Button
             title="Add Customer"
-            onClick={() => setShowModal(true)}
+            onClick={() => {
+              setEditingCustomer(null);
+
+              setName("");
+              setEmail("");
+              setPhone("");
+
+              setShowModal(true);
+            }}
           />
+
         </div>
+
       </div>
 
 
+      {/* SEARCH */}
+
       <div className="mb-6">
+
         <Input
           placeholder="Search Customer..."
           value={search}
@@ -246,55 +341,87 @@ function Customers() {
             setCurrentPage(1);
           }}
         />
+
       </div>
 
 
+      {/* ADD / EDIT MODAL */}
 
       {showModal && (
+
         <div className="mb-6 rounded-lg border border-gray-300 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
 
           <h2 className="mb-4 text-xl font-bold text-black dark:text-white">
-            {editingCustomer ? "Edit Customer" : "Add Customer"}
+
+            {editingCustomer
+              ? "Edit Customer"
+              : "Add Customer"}
+
           </h2>
+
 
           <Input
             placeholder="Enter Name"
             className="mb-3"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) =>
+              setName(e.target.value)
+            }
           />
+
 
           <Input
             placeholder="Enter Email"
             className="mb-3"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
           />
+
 
           <Input
             placeholder="Enter Phone"
             className="mb-3"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) =>
+              setPhone(e.target.value)
+            }
           />
+
+
           <div className="flex justify-end gap-3">
 
             <Button
               title="Cancel"
               className="bg-gray-500 hover:bg-gray-600"
-              onClick={() => setShowModal(false)}
+              onClick={() => {
+                setShowModal(false);
+                setEditingCustomer(null);
+              }}
             />
 
             <Button
-              title={editingCustomer ? "Update" : "Save"}
-              onClick={editingCustomer ? updateCustomer : saveCustomer}
+              title={
+                editingCustomer
+                  ? "Update"
+                  : "Save"
+              }
+              onClick={
+                editingCustomer
+                  ? updateCustomer
+                  : saveCustomer
+              }
             />
 
           </div>
 
         </div>
+
       )}
 
+
+      {/* CUSTOMER TABLE */}
 
       <CustomerTable
         customers={currentCustomers}
@@ -302,24 +429,45 @@ function Customers() {
         onEdit={editCustomer}
       />
 
+
+      {/* PAGINATION */}
+
       <div className="mt-6 flex items-center justify-center gap-4">
-        <button  className="rounded border border-gray-300 px-4 py-2 text-black hover:bg-gray-100 disabled:opacity-50 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700"
-          onClick={() => setCurrentPage(currentPage - 1)}
+
+        <button
+          className="rounded border border-gray-300 px-4 py-2 text-black hover:bg-gray-100 disabled:opacity-50 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700"
+          onClick={() =>
+            setCurrentPage(
+              currentPage - 1
+            )
+          }
           disabled={currentPage === 1}
         >
           Previous
         </button>
 
-       <span className="text-black dark:text-white">
-          Page {currentPage} of {totalPages}
+
+        <span className="text-black dark:text-white">
+          Page {currentPage} of{" "}
+          {totalPages || 1}
         </span>
 
+
         <button
-          onClick={() => setCurrentPage(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          className="rounded border border-gray-300 px-4 py-2 text-black hover:bg-gray-100 disabled:opacity-50 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700"
+          onClick={() =>
+            setCurrentPage(
+              currentPage + 1
+            )
+          }
+          disabled={
+            currentPage === totalPages ||
+            totalPages === 0
+          }
         >
           Next
         </button>
+
       </div>
 
     </div>
