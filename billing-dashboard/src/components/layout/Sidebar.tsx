@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 
 function Sidebar() {
   const menuItems = [
-    { name: "Dashboard", path: "/" },
+     { name: "Dashboard", path: "/dashboard" },
     { name: "Customers", path: "/customers" },
     { name: "Invoices", path: "/invoices" },
     { name: "Reports", path: "/reports" },
