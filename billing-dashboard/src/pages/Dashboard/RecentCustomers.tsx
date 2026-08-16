@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 interface Customer {
   id: number;
   name: string;
@@ -10,6 +10,7 @@ interface Customer {
 
 function RecentCustomers() {
   const [customers, setCustomers] = useState<Customer[]>([]);
+    const navigate = useNavigate();
 
   useEffect(() => {
     fetch("https://billing-dashboard-backend-production.up.railway.app/customers?page=0&size=5")
@@ -58,9 +59,12 @@ function RecentCustomers() {
         </div>
       ))}
 
-      <button className="text-blue-600 hover:underline">
-        View All →
-      </button>
+     <button
+  onClick={() => navigate("/customers")}
+  className="text-blue-600 hover:underline"
+>
+  View All →
+</button>
     </div>
   );
 }

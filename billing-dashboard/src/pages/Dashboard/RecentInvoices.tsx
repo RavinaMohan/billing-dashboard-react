@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface Invoice {
   id: number;
@@ -10,7 +11,7 @@ interface Invoice {
 function RecentInvoices() {
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-
+  const navigate = useNavigate();
   useEffect(() => {
     fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard/recent-invoices")
       .then((response) => response.json())
@@ -63,9 +64,12 @@ function RecentInvoices() {
         </div>
       ))}
 
-      <button className="text-blue-600 hover:underline">
-        View All →
-      </button>
+    <button
+  onClick={() => navigate("/invoices")}
+  className="text-blue-600 hover:underline"
+>
+  View All →
+</button>
     </div>
   );
 }
