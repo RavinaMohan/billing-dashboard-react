@@ -50,11 +50,11 @@ function Reports() {
   }
 
   return (
-    <div>
+    <div className="m-2">
 
       {/* Header */}
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="pt-6 mb-6 flex items-center justify-between">
 
         <h1 className="text-3xl font-bold text-black dark:text-white">
           Reports
