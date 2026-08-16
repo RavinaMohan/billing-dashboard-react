@@ -42,7 +42,16 @@ function CustomerTable({
                                     ✏️
                                 </button>
 
-                                <button onClick={() => onDelete(customer.id)}>
+                                <button
+                                onClick={() => {
+  if (window.confirm("Are you sure you want to delete this customer?")) {
+    onDelete(customer.id);
+  }
+}}
+                                
+                                
+                              //  onClick={() => onDelete(customer.id)}
+                                >
                                     🗑️
                                 </button>
                             </td>

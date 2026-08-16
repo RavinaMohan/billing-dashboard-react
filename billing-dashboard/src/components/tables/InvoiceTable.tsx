@@ -71,11 +71,10 @@ function InvoiceTable({
                 <td className="px-6 py-4">
 
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-medium ${
-                      invoice.status === "PAID"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}
+                    className={`rounded-full px-3 py-1 text-sm font-medium ${invoice.status === "PAID"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-yellow-100 text-yellow-700"
+                      }`}
                   >
                     {invoice.status}
                   </span>
@@ -86,18 +85,36 @@ function InvoiceTable({
 
                   <div className="flex justify-center gap-3">
 
-                    <button
+                    {/* <button
                       onClick={() => onEdit(invoice)}
                       className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
                     >
                       Edit
-                    </button>
+                    </button> */}
 
                     <button
+                      className="mr-3"
+                      onClick={() => onEdit(invoice)}
+                    >
+                      ✏️
+                    </button>
+
+                    {/* <button
                       onClick={() => onDelete(invoice.id)}
                       className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
                     >
                       Delete
+                    </button> */}
+
+                    <button
+                      onClick={() => {
+                        if (window.confirm("Are you sure you want to delete this customer?")) {
+                          onDelete(invoice.id);
+                        }
+                      }}
+
+                    >
+                      🗑️
                     </button>
 
                   </div>
