@@ -9,16 +9,25 @@ function Login() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
 
- const handleLogin = () => {
-  console.log({
-    email,
-    password,
-    rememberMe,
-  });
+//  const handleLogin = () => {
+//   console.log({
+//     email,
+//     password,
+//     rememberMe,
+//   });
 
-  localStorage.setItem("isLoggedIn", "true");
+//   localStorage.setItem("isLoggedIn", "true");
 
-  navigate("/dashboard");
+//   navigate("/dashboard");
+// };
+
+const handleLogin = () => {
+  if (email === "admin" && password === "admin123") {
+    localStorage.setItem("isLoggedIn", "true");
+    navigate("/dashboard");
+  } else {
+    alert("Invalid email or password");
+  }
 };
   const navigate = useNavigate();
 
