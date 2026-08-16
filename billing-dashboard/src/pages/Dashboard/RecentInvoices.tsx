@@ -12,7 +12,7 @@ function RecentInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/dashboard/recent-invoices")
+    fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard/recent-invoices")
       .then((response) => response.json())
       .then((data) => {
         setInvoices(data);

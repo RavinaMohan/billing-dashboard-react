@@ -23,7 +23,7 @@ function InvoiceStatusChart() {
     useState<DashboardData | null>(null);
 
   useEffect(() => {
-    fetch("http://localhost:8080/dashboard")
+    fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch dashboard data");

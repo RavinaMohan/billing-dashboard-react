@@ -25,7 +25,7 @@ function Invoices() {
   // ==========================================
 
   useEffect(() => {
-    fetch("http://localhost:8080/invoices")
+    fetch("https://billing-dashboard-backend-production.up.railway.app/invoices")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch invoices");
@@ -75,7 +75,7 @@ function Invoices() {
 
       if (isEditing && editingInvoiceId !== null) {
         const response = await fetch(
-          `http://localhost:8080/invoices/${editingInvoiceId}`,
+          `https://billing-dashboard-backend-production.up.railway.app/invoices/${editingInvoiceId}`,
           {
             method: "PUT",
             headers: {
@@ -106,7 +106,7 @@ function Invoices() {
 
       else {
         const response = await fetch(
-          "http://localhost:8080/invoices",
+          "https://billing-dashboard-backend-production.up.railway.app/invoices",
           {
             method: "POST",
             headers: {
@@ -161,7 +161,7 @@ function Invoices() {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/invoices/${deleteId}`,
+        `https://billing-dashboard-backend-production.up.railway.app/invoices/${deleteId}`,
         {
           method: "DELETE",
         }

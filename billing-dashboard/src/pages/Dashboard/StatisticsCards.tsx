@@ -22,7 +22,7 @@ function StatisticsCards() {
     useState<DashboardData | null>(null);
 
   useEffect(() => {
-    fetch("http://localhost:8080/dashboard")
+    fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard")
       .then((response) => response.json())
       .then((data) => {
         setDashboardData(data);
