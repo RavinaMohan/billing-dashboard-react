@@ -287,46 +287,44 @@ function Customers() {
   // =========================
 
   return (
-    <div>
+    <div className="m-2">
 
       {/* HEADER */}
 
-      <div className="mb-6 flex items-center justify-between">
+    <div className="pt-6 mb-6 flex items-center justify-between">
 
-        <h1 className="text-3xl font-bold text-black dark:text-white">
-          Customers
-        </h1>
+  <h1 className="text-3xl font-bold text-black dark:text-white">
+    Customers
+  </h1>
 
-        <div className="flex gap-3">
+  <div className="flex items-center gap-3 mr-4">
 
-          <Button
-            title="Export Excel"
-            onClick={exportToExcel}
-            className="bg-green-600 hover:bg-green-700"
-          />
+    <Button
+      title="Export Excel"
+      onClick={exportToExcel}
+      className="bg-green-600 hover:bg-green-700"
+    />
 
-          <Button
-            title="Export PDF"
-            onClick={exportToPDF}
-            className="bg-red-600 hover:bg-red-700"
-          />
+    <Button
+      title="Export PDF"
+      onClick={exportToPDF}
+      className="bg-red-600 hover:bg-red-700"
+    />
 
-          <Button
-            title="Add Customer"
-            onClick={() => {
-              setEditingCustomer(null);
+    <Button
+      title="Add Customer"
+      onClick={() => {
+        setEditingCustomer(null);
+        setName("");
+        setEmail("");
+        setPhone("");
+        setShowModal(true);
+      }}
+    />
 
-              setName("");
-              setEmail("");
-              setPhone("");
+  </div>
 
-              setShowModal(true);
-            }}
-          />
-
-        </div>
-
-      </div>
+</div>
 
 
       {/* SEARCH */}
