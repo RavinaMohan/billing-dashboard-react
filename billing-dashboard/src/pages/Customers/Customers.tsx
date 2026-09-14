@@ -28,7 +28,7 @@ function Customers() {
   // =========================
 
   useEffect(() => {
-    fetch("https://billing-dashboard-backend-production.up.railway.app/customers?page=0&size=100")
+    fetch("https://billing-dashboard-backend.vercel.app/customers?page=0&size=100")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch customers");
@@ -80,7 +80,7 @@ function Customers() {
   const saveCustomer = async () => {
     try {
       const response = await fetch(
-        "https://billing-dashboard-backend-production.up.railway.app/customers",
+        "https://billing-dashboard-backend.vercel.app/customers",
         {
           method: "POST",
           headers: {
@@ -127,7 +127,7 @@ function Customers() {
   const deleteCustomer = async (id: number) => {
     try {
       const response = await fetch(
-        `https://billing-dashboard-backend-production.up.railway.app/customers/${id}`,
+        `https://billing-dashboard-backend.vercel.app/customers/${id}`,
         {
           method: "DELETE",
         }
@@ -176,7 +176,7 @@ function Customers() {
 
     try {
       const response = await fetch(
-        `https://billing-dashboard-backend-production.up.railway.app/customers/${editingCustomer.id}`,
+        `https://billing-dashboard-backend.vercel.app/customers/${editingCustomer.id}`,
         {
           method: "PUT",
           headers: {

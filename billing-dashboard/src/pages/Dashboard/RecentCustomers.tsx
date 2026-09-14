@@ -13,7 +13,7 @@ function RecentCustomers() {
     const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("https://billing-dashboard-backend-production.up.railway.app/customers?page=0&size=5")
+    fetch("https://billing-dashboard-backend.vercel.app/customers?page=0&size=5")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch customers");

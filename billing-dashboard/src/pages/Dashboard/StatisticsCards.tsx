@@ -22,7 +22,7 @@ function StatisticsCards() {
     useState<DashboardData | null>(null);
 
   useEffect(() => {
-    fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard")
+    fetch("https://billing-dashboard-backend.vercel.app/dashboard")
       .then((response) => response.json())
       .then((data) => {
         setDashboardData(data);

@@ -26,7 +26,7 @@ function Reports() {
     useState<DashboardData | null>(null);
 
   useEffect(() => {
-    fetch("https://billing-dashboard-backend-production.up.railway.app/dashboard")
+    fetch("https://billing-dashboard-backend.vercel.app/dashboard")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch report data");
